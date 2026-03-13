@@ -1,0 +1,38 @@
+services:
+  mongodb:
+    image: mongo:latest
+    container_name: yayfarm_mongodb
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    restart: always
+
+  backend:
+    build:
+      context: ./server
+    container_name: yayfarm_backend
+    ports:
+      - "5000:5000"
+    environment:
+      - PORT=5000
+      - MONGODB_URI=mongodb://mongodb:27017/yayfarm
+      - JWT_SECRET=supersecretjwtkey_change_in_production
+    depends_on:
+      - mongodb
+    restart: always
+
+  frontend:
+    build:
+      context: ./client
+    container_name: yayfarm_frontend
+    ports:
+      - "5173:5173"
+    environment:
+      - VITE_API_URL=http://backend:5000
+    depends_on:
+      - backend
+    restart: always
+
+volumes:
+  mongo_data:
